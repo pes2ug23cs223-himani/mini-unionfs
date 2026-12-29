@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini UnionFS</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:56rem;margin:2rem auto;padding:0 1rem}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.5rem}
+.layers div{border-top:6px solid;padding-top:.25rem;overflow-x:auto}
+.lower{border-color:#64748b}.upper{border-color:#d97706}.mount{border-color:#0f766e}
+section{margin:2rem 0}form{display:inline}input,button{font:inherit;padding:.25rem .5rem}
+pre{overflow-x:auto}
+</style>
+<h1>Mini UnionFS</h1>
+{% for m in get_flashed_messages() %}<p role="status"><strong>{{ m }}</strong></p>{% endfor %}
+<form method="post" action="/create"><input name="name" placeholder="Filesystem name" required pattern="[A-Za-z0-9_\-]{1,40}"> <button>Create filesystem</button></form>
+<form method="post" action="/test"><button>Run tests</button></form>
+{% if output %}<h2>{{ output[0] }}</h2><pre>{{ output[1] }}</pre>{% endif %}
+{% for name, mounted, layers in spaces %}
+<section>
+<h2>{{ name }} ({{ "mounted" if mounted else "not mounted" }})</h2>
+<form method="post" action="/{{ name }}/{{ 'unmount' if mounted else 'mount' }}"><button>{{ "Unmount" if mounted else "Mount" }}</button></form>
+{% if not mounted %}<form method="post" action="/{{ name }}/add"><input name="path" placeholder="notes.txt" required> <input name="content" placeholder="File content"> <button>Add to lower</button></form>{% endif %}
+<p><code>~/unionfs_workspaces/{{ name }}/mount</code></p>
+<div class="layers">{% for layer, items in layers.items() %}<div class="{{ layer }}"><b>{{ layer|capitalize }}</b><pre>{{ items|join("\n") or "empty" }}</pre></div>{% endfor %}</div>
+</section>
+{% else %}<p>No filesystems yet. Create one above.</p>{% endfor %}
